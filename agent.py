@@ -126,7 +126,7 @@ def search_live_social_media(user_query: str):
                     "description": snippet,
                     "post_url": link,
                     "phone": phone_number,
-                    "image": item.get("imageUrl") or "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&auto=format&fit=crop"
+                    "image": item.get("imageUrl") or item.get("thumbnailUrl") or "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"
                 })
     except Exception as e:
         print(f"Error in Organic Search: {e}")
@@ -139,6 +139,7 @@ def search_live_social_media(user_query: str):
         
         if res_img.status_code == 200:
             for idx, img in enumerate(res_img.json().get("images", [])):
+                img_url = img.get("imageUrl") or img.get("thumbnailUrl") or "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"
                 items.append({
                     "id": f"img_{idx}",
                     "title": img.get("title", "Product Image"),
@@ -147,7 +148,7 @@ def search_live_social_media(user_query: str):
                     "type": "image",
                     "description": f"Image result from {img.get('domain', 'Social Media')}",
                     "post_url": img.get("link", "#"),
-                    "image": img.get("imageUrl")
+                    "image": img_url
                 })
     except Exception as e:
         print(f"Error in Image Search: {e}")

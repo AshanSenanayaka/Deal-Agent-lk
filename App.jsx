@@ -82,7 +82,15 @@ function App() {
                     {/* Image Preview (If available) */}
                     {item.image && item.image !== "https://via.placeholder.com/150?text=No+Image" && (
                       <div style={styles.imageContainer}>
-                        <img src={item.image} alt={item.title} style={styles.cardImage} />
+                        <img 
+                          src={item.image || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"} 
+                          alt={item.title} 
+                          style={styles.cardImage} 
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop";
+                          }}
+                        />
                       </div>
                     )}
 
