@@ -72,7 +72,10 @@ function App() {
         {/* Search Results Display */}
         {response && (
           <div style={styles.resultsContainer}>
-            <p style={styles.messageText}>{response.message}</p>
+            <div style={styles.aiSummaryBox}>
+              <div style={styles.aiSummaryLabel}>AI Summary</div>
+              <p style={styles.messageText}>{response.ai_summary || response.message}</p>
+            </div>
 
             <div style={styles.listingsGrid}>
               {response.results && response.results.length > 0 ? (
@@ -145,8 +148,7 @@ function App() {
 
         {/* Search Input Form */}
         <form onSubmit={handleSearch} style={styles.searchForm}>
-          <div style={styles.geminiBar}>
-            <span style={styles.geminiIcon}>✦</span>
+          <div style={styles.messageBar}>
             <input
               type="text"
               value={query}
@@ -154,6 +156,9 @@ function App() {
               placeholder="Ask for a product, budget, or style..."
               style={styles.input}
             />
+            <button type="submit" disabled={loading} style={styles.sendButton}>
+              {loading ? '…' : 'Send'}
+            </button>
           </div>
         </form>
 
@@ -242,11 +247,26 @@ const styles = {
     marginBottom: '15px',
     flexGrow: 1,
   },
+  aiSummaryBox: {
+    backgroundColor: '#f0f7f3',
+    border: '1px solid #b7e4c7',
+    borderRadius: '10px',
+    padding: '12px 14px',
+    marginBottom: '15px',
+  },
+  aiSummaryLabel: {
+    fontSize: '11px',
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    color: '#2d6a4f',
+    marginBottom: '4px',
+  },
   messageText: {
     fontWeight: '600',
     color: '#1b4332',
     fontSize: '14px',
-    marginBottom: '15px',
+    margin: 0,
   },
   listingsGrid: {
     display: 'flex',
@@ -322,28 +342,15 @@ const styles = {
   searchForm: {
     marginTop: 'auto',
   },
-  geminiBar: {
+  messageBar: {
     display: 'flex',
     alignItems: 'center',
-    gap: '10px',
-    padding: '10px 14px',
+    gap: '8px',
+    padding: '8px 10px',
     borderRadius: '999px',
     backgroundColor: '#ffffff',
     border: '1px solid #d8e1d9',
     boxShadow: '0 6px 18px rgba(45, 106, 79, 0.12)',
-  },
-  geminiIcon: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '28px',
-    height: '28px',
-    borderRadius: '50%',
-    background: 'linear-gradient(135deg, #2d6a4f, #70b27b)',
-    color: '#fff',
-    fontSize: '14px',
-    fontWeight: 'bold',
-    flexShrink: 0,
   },
   input: {
     flex: 1,
@@ -352,7 +359,17 @@ const styles = {
     outline: 'none',
     color: '#1f2937',
     background: 'transparent',
-    padding: '2px 0',
+    padding: '4px 0',
+  },
+  sendButton: {
+    border: 'none',
+    backgroundColor: '#2d6a4f',
+    color: '#ffffff',
+    padding: '8px 14px',
+    borderRadius: '999px',
+    fontSize: '13px',
+    fontWeight: 'bold',
+    cursor: 'pointer',
   },
 };
 

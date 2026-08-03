@@ -55,19 +55,20 @@ def generate_ai_search_query(user_query: str) -> str:
 
 
 def generate_ai_chat_response(user_query: str, search_results: list) -> str:
-    """Search Results මත පදනම්ව User ට සිංහලෙන් / Singlish වලින් friendly පිළිතුරක් සකස් කිරීම."""
+    """Generate a direct AI recommendation based on the retrieved listings."""
     if not client:
-        return "මෙන්න ඔයා සොයපු දේට අදාළ Listings ටික:"
+        return "මෙන්න ඔයා සොයපු දේට අදාළ Listings ටික. මම පහලින් හොඳම option ටික එකතු කරලා තිබෙනවා."
 
     try:
+        top_results = search_results[:4]
         prompt = f"""
         User asked: "{user_query}"
-        Search Results found: {json.dumps(search_results[:3], ensure_ascii=False)}
+        Retrieved results: {json.dumps(top_results, ensure_ascii=False)}
 
-        Act as a helpful, friendly Sri Lankan AI Shopping Assistant.
-        Respond directly to the user in natural Sinhala (or Singlish if query was Singlish).
-        Acknowledge their request (e.g., if they asked for boys' items specifically, confirm you found items tailored for boys/men).
-        Keep the answer helpful and short (2-3 sentences max).
+        Act as a helpful Sri Lankan shopping assistant.
+        Read the retrieved listings and give a short direct recommendation in Sinhala or Singlish.
+        Mention the best item to buy, explain why it fits the request, and keep it concise (2-3 sentences max).
+        Do not just list items; give a clear recommendation.
         """
         response = client.models.generate_content(
             model='gemini-2.5-flash',
@@ -76,7 +77,7 @@ def generate_ai_chat_response(user_query: str, search_results: list) -> str:
         return response.text.strip()
     except Exception as e:
         print(f"Gemini Chat Error: {e}")
-        return "මෙන්න ඔයා ඉල්ලපු දේට අදාළ හොඳම Results ටික:"
+        return "ඔයාගේ query එකට වඩාත්ම අදාළ Listing එකක් මෙතැනින් තෝරාගන්න පුළුවන්. පහලින් තියෙන options බලන්න."
 
 
 def search_live_social_media(user_query: str):
