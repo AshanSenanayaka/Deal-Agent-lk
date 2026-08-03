@@ -1,0 +1,122 @@
+[
+  {
+    "id": "fb-101",
+    "platform": "Facebook Marketplace",
+    "title": "Nike Mercurial Vapor - Size 42 - Lightly Used",
+    "category": "football boots",
+    "price": 4200,
+    "condition": "used - excellent",
+    "seller": "Kasun_Sports",
+    "location": "Colombo",
+    "posted": "2026-07-25",
+    "description": "Nike Mercurial Vapor football boots, size 42, used only twice, no visible wear on studs."
+  },
+  {
+    "id": "ig-202",
+    "platform": "Instagram",
+    "title": "Adidas Predator Edge - Brand New - Size 41",
+    "category": "football boots",
+    "price": 6500,
+    "condition": "new",
+    "seller": "@lanka_kicks",
+    "location": "Kandy",
+    "posted": "2026-07-28",
+    "description": "Brand new Adidas Predator Edge boots, still in box, size 41, imported."
+  },
+  {
+    "id": "tk-303",
+    "platform": "TikTok Shop",
+    "title": "Local Brand Astro Turf Boots - Size 40/41/42",
+    "category": "football boots",
+    "price": 3500,
+    "condition": "new",
+    "seller": "sportzone.lk",
+    "location": "Gampaha",
+    "posted": "2026-07-29",
+    "description": "Budget astro turf football boots, good grip, available in multiple sizes."
+  },
+  {
+    "id": "fb-104",
+    "platform": "Facebook Marketplace",
+    "title": "Puma Future Z - Size 43 - 1 Month Old",
+    "category": "football boots",
+    "price": 4800,
+    "condition": "used - good",
+    "seller": "ChamodPerera",
+    "location": "Negombo",
+    "posted": "2026-07-20",
+    "description": "Puma Future Z, worn a handful of times, minor scuffing on toe, great value."
+  },
+  {
+    "id": "ig-205",
+    "platform": "Instagram",
+    "title": "Kids Football Boots Nike Jr - Size 36",
+    "category": "football boots",
+    "price": 2800,
+    "condition": "new",
+    "seller": "@babyballers.lk",
+    "location": "Colombo",
+    "posted": "2026-07-27",
+    "description": "Kids size Nike junior football boots, brand new, unused."
+  },
+  {
+    "id": "tk-306",
+    "platform": "TikTok Shop",
+    "title": "Adidas X Speedflow - Size 42 - Rare Colourway",
+    "category": "football boots",
+    "price": 7200,
+    "condition": "new",
+    "seller": "footwear_empire",
+    "location": "Colombo",
+    "posted": "2026-07-26",
+    "description": "Adidas X Speedflow, rare colourway, imported directly, size 42 only."
+  },
+  {
+    "id": "fb-107",
+    "platform": "Facebook Marketplace",
+    "title": "Generic Studded Football Boots - Size 41 - Almost New",
+    "category": "football boots",
+    "price": 4500,
+    "condition": "used - like new",
+    "seller": "SajithFernando",
+    "location": "Kalutara",
+    "posted": "2026-07-24",
+    "description": "Barely used studded football boots, size 41, selling because too small."
+  },
+  {
+    "id": "ig-208",
+    "platform": "Instagram",
+    "title": "Nike Phantom GT - Size 42 - Good Condition",
+    "category": "football boots",
+    "price": 4400,
+    "condition": "used - good",
+    "seller": "@boot_bazaar_lk",
+    "location": "Colombo",
+    "posted": "2026-07-22",
+    "description": "Nike Phantom GT, size 42, some wear but studs intact, good for turf."
+  },
+  {
+    "id": "tk-309",
+    "platform": "TikTok Shop",
+    "title": "Mitre Cricket Bat - Grade 2 English Willow",
+    "category": "cricket bat",
+    "price": 12000,
+    "condition": "new",
+    "seller": "cricket.world.lk",
+    "location": "Colombo",
+    "posted": "2026-07-21",
+    "description": "Grade 2 English willow cricket bat, new, factory fresh."
+  },
+  {
+    "id": "fb-110",
+    "platform": "Facebook Marketplace",
+    "title": "Football - Size 5 - FIFA Approved Replica",
+    "category": "football",
+    "price": 1800,
+    "condition": "new",
+    "seller": "SportsHutLK",
+    "location": "Colombo",
+    "posted": "2026-07-19",
+    "description": "Size 5 match football, FIFA approved replica, good bounce and grip."
+  }
+]

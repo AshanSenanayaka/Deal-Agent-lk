@@ -1,0 +1,243 @@
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap");
+
+:root {
+  --pitch-dark: #0b2a20;
+  --pitch-line: #164030;
+  --chalk: #f5f1e6;
+  --chalk-dim: #d9d3c2;
+  --amber: #d4a72c;
+  --ink: #16241d;
+  --ink-soft: #5c6f63;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.pitch {
+  min-height: 100vh;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--pitch-dark) 0px,
+    var(--pitch-dark) 64px,
+    var(--pitch-line) 64px,
+    var(--pitch-line) 128px
+  );
+  font-family: "Inter", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 48px;
+}
+
+.scoreboard {
+  width: 100%;
+  max-width: 640px;
+  background: var(--ink);
+  border: 3px solid var(--amber);
+  border-radius: 6px;
+  padding: 18px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.scoreboard-label {
+  display: block;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--amber);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+}
+
+.scoreboard-title {
+  display: block;
+  font-family: "Anton", sans-serif;
+  color: var(--chalk);
+  font-size: 40px;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.scoreboard-sub {
+  display: block;
+  color: var(--chalk-dim);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.field {
+  width: 100%;
+  max-width: 640px;
+  background: var(--chalk);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.chat-log {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.bubble {
+  max-width: 90%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.bubble p {
+  margin: 0 0 4px;
+}
+.bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.bubble.agent {
+  background: #fff;
+  border: 1px solid #e4ddc9;
+  color: var(--ink);
+  align-self: flex-start;
+}
+
+.bubble.user {
+  background: var(--ink);
+  color: var(--chalk);
+  align-self: flex-end;
+}
+
+.bubble.typing {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.ticket-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px dashed var(--ink-soft);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.ticket-stub {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--amber);
+  border-right: 1px dashed var(--ink-soft);
+  padding-right: 10px;
+  text-transform: uppercase;
+}
+
+.ticket-body h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.ticket-meta {
+  margin: 0 0 2px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-transform: capitalize;
+}
+
+.ticket-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.ticket-price {
+  font-family: "JetBrains Mono", monospace;
+  text-align: right;
+  color: var(--ink);
+}
+
+.ticket-price .currency {
+  font-size: 11px;
+  display: block;
+  color: var(--ink-soft);
+}
+
+.ticket-price .amount {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  padding: 16px 20px;
+  border-top: 1px solid #e4ddc9;
+  background: #fff;
+}
+
+.input-row input {
+  flex: 1;
+  border: 1px solid #d9d3c2;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+}
+
+.input-row input:focus {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+
+.input-row button {
+  background: var(--amber);
+  color: var(--ink);
+  border: none;
+  border-radius: 6px;
+  padding: 0 18px;
+  font-weight: 600;
+  font-family: "Inter", sans-serif;
+  cursor: pointer;
+}
+
+.input-row button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (max-width: 480px) {
+  .scoreboard-title {
+    font-size: 30px;
+  }
+  .ticket {
+    grid-template-columns: auto 1fr;
+  }
+  .ticket-price {
+    grid-column: 1 / -1;
+    text-align: left;
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+}
