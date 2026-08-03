@@ -1,10 +1,63 @@
 import React, { useState } from 'react';
 
+// Language translations
+const translations = {
+  en: {
+    title: 'What Can Deal Agent Help You Find Today?',
+    subtitle: 'Search for products, deals, and recommendations',
+    searching: 'Searching social media listings...',
+    noResults: 'No listings found.',
+    budget: 'Budget Items',
+    electronics: 'Electronics',
+    fashion: 'Fashion',
+    surprise: 'Surprise Me',
+    placeholder: 'Ask anything you want...',
+    recommendation: 'AI RECOMMENDATION',
+    priceOnRequest: 'Price on Request',
+    viewPost: 'View Post',
+    viewListing: 'View Listing',
+  },
+  si: {
+    title: 'අද ඩීල් ඒජන්ට් ඔබට කුමක් සොයා ගැනීමට උපකාර කළ හැකිද?',
+    subtitle: 'නිෂ්පාදන, ඉතුරුම්, සහ නිර්දේශ සඳහා සොයන්න',
+    searching: 'සමාජ මාධ්‍ය ලැයිස්තු සෙවීම...',
+    noResults: 'ලැයිස්තු නොමැත.',
+    budget: '🎒 අර්ධ ප්‍රමාණ',
+    electronics: '📱 ඉලෙක්ට්‍රොනිකා',
+    fashion: '👕 ફેશન',
+    surprise: '🎁 සිසිල් කරන්න',
+    placeholder: 'ඔබ කිසිවක් ඇසන්න...',
+    recommendation: 'AI නිර්දේශ',
+    priceOnRequest: 'ඉල්ලීම මත මිල',
+    viewPost: 'පසුවට බලන්න',
+    viewListing: 'ලැයිස්තුව බලන්න',
+  },
+  ta: {
+    title: 'டீல் ஏஜென்ட் இன்று உங்களுக்கு என்ன கண்டுபிடிக்க உதவக்கூடும்?',
+    subtitle: 'பொருட்கள், ஒப்பந்தங்கள் மற்றும் பரிந்துரைகளைத் தேடுங்கள்',
+    searching: 'சமூக ஊடக பட்டியல்களைத் தேடுகிறது...',
+    noResults: 'பட்டியல்கள் எதுவும் கிடைக்கவில்லை.',
+    budget: '🎒 பட்ജெட் உருப்படிகள்',
+    electronics: '📱 எலக்ட்ரானிக்ஸ்',
+    fashion: '👕 ફેશન',
+    surprise: '🎁 என்னை ஆச்சரியம் செய்யுங்கள்',
+    placeholder: 'நீங்கள் விரும்பிய எதையும் கேளுங்கள்...',
+    recommendation: 'AI பரிந்துரை',
+    priceOnRequest: 'கோரிக்கையின் மீது விலை',
+    viewPost: 'இடுகையைக் பார்க்கவும்',
+    viewListing: 'பட்டியலைக் பார்க்கவும்',
+  },
+};
+
 function App() {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState(null);
   const [error, setError] = useState(null);
+  const [language, setLanguage] = useState('en');
+  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
+  
+  const t = translations[language];
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -42,7 +95,36 @@ function App() {
       <header style={styles.navbar}>
         <div style={styles.navBrand}>DEAL AGENT</div>
         <div style={styles.navIcons}>
-          <span style={styles.navIcon}>⚙️</span>
+          <div style={{ position: 'relative' }}>
+            <span 
+              style={styles.navIcon}
+              onClick={() => setShowLanguageMenu(!showLanguageMenu)}
+            >
+              🌐
+            </span>
+            {showLanguageMenu && (
+              <div style={styles.languageMenu}>
+                <button 
+                  style={styles.languageOption(language === 'en')}
+                  onClick={() => { setLanguage('en'); setShowLanguageMenu(false); }}
+                >
+                  English
+                </button>
+                <button 
+                  style={styles.languageOption(language === 'si')}
+                  onClick={() => { setLanguage('si'); setShowLanguageMenu(false); }}
+                >
+                  Sinhala
+                </button>
+                <button 
+                  style={styles.languageOption(language === 'ta')}
+                  onClick={() => { setLanguage('ta'); setShowLanguageMenu(false); }}
+                >
+                  Tamil
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -52,8 +134,8 @@ function App() {
         {/* Default Welcome State */}
         {!response && !loading && !error && (
           <div style={styles.welcomeContainer}>
-            <h1 style={styles.welcomeTitle}>What Can Deal Agent Help You Find Today?</h1>
-            <p style={styles.welcomeSubtitle}>Search for products, deals, and recommendations</p>
+            <h1 style={styles.welcomeTitle}>{t.title}</h1>
+            <p style={styles.welcomeSubtitle}>{t.subtitle}</p>
           </div>
         )}
 
@@ -61,7 +143,7 @@ function App() {
         {loading && (
           <div style={styles.loadingContainer}>
             <div style={styles.spinner}></div>
-            <p style={styles.loadingText}>Searching social media listings... 🔎</p>
+            <p style={styles.loadingText}>{t.searching} 🔎</p>
           </div>
         )}
 
@@ -76,7 +158,7 @@ function App() {
         {response && (
           <div style={styles.resultsContainer}>
             <div style={styles.aiSummaryBox}>
-              <div style={styles.aiSummaryLabel}>AI RECOMMENDATION</div>
+              <div style={styles.aiSummaryLabel}>{t.recommendation}</div>
               <p style={styles.summaryText}>{response.ai_summary || response.message}</p>
             </div>
 
@@ -103,7 +185,7 @@ function App() {
                     <h3 style={styles.cardTitle}>{item.title}</h3>
 
                     <p style={styles.cardPrice}>
-                      {item.price ? `Rs. ${item.price.toLocaleString()}` : "Price on Request"}
+                      {item.price ? `Rs. ${item.price.toLocaleString()}` : t.priceOnRequest}
                     </p>
 
                     {item.description && (
@@ -117,7 +199,7 @@ function App() {
                         rel="noopener noreferrer"
                         style={styles.actionButton}
                       >
-                        View Post 🔗
+                        {t.viewPost} 🔗
                       </a>
                     ) : (
                       <a
@@ -126,13 +208,13 @@ function App() {
                         rel="noopener noreferrer"
                         style={styles.actionButton}
                       >
-                        View Listing 🔗
+                        {t.viewListing} 🔗
                       </a>
                     )}
                   </div>
                 ))
               ) : (
-                <p style={styles.noResults}>No listings found.</p>
+                <p style={styles.noResults}>{t.noResults}</p>
               )}
             </div>
           </div>
@@ -142,16 +224,16 @@ function App() {
         {!response && !loading && !error && (
           <div style={styles.actionButtonsRow}>
             <button style={styles.actionBtn} onClick={() => setQuery('Budget bags under 2000')}>
-              🎒 Budget Items
+              🎒 {t.budget}
             </button>
             <button style={styles.actionBtn} onClick={() => setQuery('Electronics deals today')}>
-              📱 Electronics
+              📱 {t.electronics}
             </button>
             <button style={styles.actionBtn} onClick={() => setQuery('Fashion trends Sri Lanka')}>
-              👕 Fashion
+              👕 {t.fashion}
             </button>
             <button style={styles.actionBtn} onClick={() => setQuery('Best deals nearby')}>
-              🎁 Surprise Me
+              🎁 {t.surprise}
             </button>
           </div>
         )}
@@ -163,7 +245,7 @@ function App() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask anything you want..."
+              placeholder={t.placeholder}
               style={styles.input}
             />
             <button type="submit" disabled={loading} style={styles.sendButton}>
@@ -177,12 +259,12 @@ function App() {
   );
 }
 
-// Modern Dark Theme Styling
+// Premium Dark Theme Styling with Gold Accents
 const styles = {
   container: {
     minHeight: '100vh',
-    backgroundColor: '#0f1419',
-    background: 'linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #162a4a 100%)',
+    backgroundColor: '#0a0e1a',
+    background: 'linear-gradient(135deg, #0a0e1a 0%, #1a1f3a 40%, #2d1b4e 100%)',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -208,6 +290,10 @@ const styles = {
     fontSize: '16px',
     fontWeight: '700',
     letterSpacing: '2px',
+    background: 'linear-gradient(135deg, #d4af37 0%, #f4d03f 100%)',
+    backgroundClip: 'text',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
   },
   navIcons: {
     display: 'flex',
@@ -216,16 +302,41 @@ const styles = {
   },
   navIcon: {
     cursor: 'pointer',
+    transition: 'transform 0.2s',
   },
+  languageMenu: {
+    position: 'absolute',
+    top: '40px',
+    right: 0,
+    backgroundColor: 'rgba(15, 20, 35, 0.95)',
+    border: '1px solid rgba(212, 175, 55, 0.3)',
+    borderRadius: '12px',
+    padding: '8px 0',
+    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+    zIndex: 1000,
+  },
+  languageOption: (isActive) => ({
+    display: 'block',
+    width: '100%',
+    padding: '10px 20px',
+    border: 'none',
+    backgroundColor: isActive ? 'rgba(212, 175, 55, 0.2)' : 'transparent',
+    color: isActive ? '#d4af37' : '#e0e7ff',
+    cursor: 'pointer',
+    fontSize: '13px',
+    textAlign: 'left',
+    transition: 'all 0.2s',
+    borderLeft: isActive ? '3px solid #d4af37' : '3px solid transparent',
+    paddingLeft: '17px',
+  }),
   card: {
-    backgroundColor: 'rgba(30, 41, 59, 0.8)',
-    backdropFilter: 'blur(10px)',
-    border: '1px solid rgba(100, 150, 200, 0.2)',
-    borderRadius: '20px',
+    backgroundColor: 'rgba(20, 25, 45, 0.9)',
+    backdropFilter: 'blur(20px)',
+    borderRadius: '24px',
     width: '100%',
     maxWidth: '700px',
     padding: '40px',
-    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3), 0 0 50px rgba(59, 130, 246, 0.1)',
+    boxShadow: '0 12px 48px rgba(0, 0, 0, 0.4), 0 0 60px rgba(212, 175, 55, 0.08)',
     display: 'flex',
     flexDirection: 'column',
     gap: '20px',
@@ -242,13 +353,16 @@ const styles = {
   welcomeTitle: {
     fontSize: '28px',
     fontWeight: '600',
-    color: '#e0e7ff',
+    background: 'linear-gradient(135deg, #e0e7ff 0%, #d4af37 100%)',
+    backgroundClip: 'text',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
     margin: 0,
     lineHeight: '1.3',
   },
   welcomeSubtitle: {
     fontSize: '14px',
-    color: '#9ca3af',
+    color: '#b0b8d0',
     margin: 0,
   },
   loadingContainer: {
@@ -263,18 +377,18 @@ const styles = {
   spinner: {
     width: '40px',
     height: '40px',
-    border: '3px solid rgba(59, 130, 246, 0.2)',
-    borderTop: '3px solid #3b82f6',
+    border: '3px solid rgba(212, 175, 55, 0.2)',
+    borderTop: '3px solid #d4af37',
     borderRadius: '50%',
     animation: 'spin 1s linear infinite',
   },
   loadingText: {
-    color: '#a0aec0',
+    color: '#b0b8d0',
     fontSize: '14px',
   },
   errorContainer: {
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
-    border: '1px solid rgba(239, 68, 68, 0.3)',
+    border: '1px solid rgba(212, 175, 55, 0.3)',
     borderRadius: '10px',
     padding: '16px',
   },
@@ -289,8 +403,8 @@ const styles = {
     paddingRight: '8px',
   },
   aiSummaryBox: {
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-    border: '1px solid rgba(59, 130, 246, 0.3)',
+    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(212, 175, 55, 0.05) 100%)',
+    border: '1px solid rgba(212, 175, 55, 0.3)',
     borderRadius: '12px',
     padding: '14px 16px',
     marginBottom: '16px',
@@ -300,7 +414,7 @@ const styles = {
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: '1px',
-    color: '#60a5fa',
+    color: '#d4af37',
     marginBottom: '6px',
   },
   summaryText: {
@@ -315,11 +429,12 @@ const styles = {
     gap: '12px',
   },
   listingCard: {
-    backgroundColor: 'rgba(51, 65, 85, 0.6)',
-    border: '1px solid rgba(100, 150, 200, 0.15)',
+    backgroundColor: 'rgba(35, 42, 65, 0.7)',
+    border: '1px solid rgba(212, 175, 55, 0.15)',
     borderRadius: '12px',
     padding: '12px',
     overflow: 'hidden',
+    transition: 'all 0.2s',
   },
   imageContainer: {
     width: '100%',
@@ -338,7 +453,7 @@ const styles = {
     fontSize: '10px',
     fontWeight: '600',
     textTransform: 'uppercase',
-    color: '#93c5fd',
+    color: '#d4af37',
     marginBottom: '6px',
   },
   cardTitle: {
@@ -350,7 +465,7 @@ const styles = {
   cardPrice: {
     fontSize: '16px',
     fontWeight: '700',
-    color: '#60a5fa',
+    color: '#d4af37',
     margin: '0 0 6px 0',
   },
   cardSnippet: {
@@ -362,14 +477,14 @@ const styles = {
   actionButton: {
     display: 'block',
     textAlign: 'center',
-    backgroundColor: '#3b82f6',
-    color: '#ffffff',
+    background: 'linear-gradient(135deg, #d4af37 0%, #f4d03f 100%)',
+    color: '#0a0e1a',
     textDecoration: 'none',
     padding: '8px 12px',
     borderRadius: '6px',
     fontSize: '12px',
     fontWeight: '600',
-    transition: 'background-color 0.2s',
+    transition: 'all 0.2s',
   },
   noResults: {
     textAlign: 'center',
@@ -384,9 +499,9 @@ const styles = {
     marginBottom: '16px',
   },
   actionBtn: {
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
-    color: '#93c5fd',
-    border: '1px solid rgba(59, 130, 246, 0.3)',
+    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.1) 100%)',
+    color: '#d4af37',
+    border: '1px solid rgba(212, 175, 55, 0.4)',
     padding: '8px 16px',
     borderRadius: '999px',
     fontSize: '12px',
@@ -403,9 +518,9 @@ const styles = {
     gap: '8px',
     padding: '10px 14px',
     borderRadius: '999px',
-    backgroundColor: 'rgba(51, 65, 85, 0.8)',
-    border: '1px solid rgba(100, 150, 200, 0.3)',
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
+    backgroundColor: 'rgba(35, 42, 65, 0.9)',
+    border: '1px solid rgba(212, 175, 55, 0.2)',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
   },
   input: {
     flex: 1,
@@ -418,14 +533,14 @@ const styles = {
   },
   sendButton: {
     border: 'none',
-    backgroundColor: '#3b82f6',
-    color: '#ffffff',
+    background: 'linear-gradient(135deg, #d4af37 0%, #f4d03f 100%)',
+    color: '#0a0e1a',
     padding: '8px 12px',
     borderRadius: '999px',
     fontSize: '16px',
     fontWeight: 'bold',
     cursor: 'pointer',
-    transition: 'background-color 0.2s',
+    transition: 'all 0.2s',
   },
 };
 
