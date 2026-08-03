@@ -224,16 +224,16 @@ function App() {
         {!response && !loading && !error && (
           <div style={styles.actionButtonsRow}>
             <button style={styles.actionBtn} onClick={() => setQuery('Budget bags under 2000')}>
-              🎒 {t.budget}
+              {t.budget}
             </button>
             <button style={styles.actionBtn} onClick={() => setQuery('Electronics deals today')}>
-              📱 {t.electronics}
+              {t.electronics}
             </button>
             <button style={styles.actionBtn} onClick={() => setQuery('Fashion trends Sri Lanka')}>
-              👕 {t.fashion}
+              {t.fashion}
             </button>
             <button style={styles.actionBtn} onClick={() => setQuery('Best deals nearby')}>
-              🎁 {t.surprise}
+              {t.surprise}
             </button>
           </div>
         )}
