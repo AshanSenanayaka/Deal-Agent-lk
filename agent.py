@@ -80,17 +80,13 @@ def generate_ai_chat_response(user_query: str, search_results: list) -> str:
 
 
 def search_live_social_media(user_query: str):
-    """Serper-powered Live Search using Gemini-optimized queries."""
     api_key = os.getenv("SERPER_API_KEY")
     if not api_key:
         print("⚠️ SERPER_API_KEY missing!")
         return []
 
-    # Gemini එකෙන් Smart Query එක හදාගැනීම
     optimized_query = generate_ai_search_query(user_query)
 
-    search_term = f"site:facebook.com/marketplace OR site:instagram.com {optimized_query}"
-    
     headers = {
         "X-API-KEY": api_key,
         "Content-Type": "application/json",
@@ -98,60 +94,62 @@ def search_live_social_media(user_query: str):
 
     items = []
 
-    # 1. Organic Search
+    # 1. Facebook & Instagram Real Image Search
+    try:
+        url_images = "https://google.serper.dev/images"
+        payload_images = {
+            "q": f"site:facebook.com OR site:instagram.com {optimized_query} Sri Lanka",
+            "num": 6
+        }
+        res_img = requests.post(url_images, headers=headers, json=payload_images, timeout=10)
+
+        if res_img.status_code == 200:
+            for idx, img in enumerate(res_img.json().get("images", [])):
+                items.append({
+                    "id": f"img_{idx}",
+                    "title": img.get("title", "Social Media Listing"),
+                    "price": None,
+                    "platform": "Facebook / Instagram",
+                    "type": "image",
+                    "description": f"Source: {img.get('domain', 'Social Media')}",
+                    "post_url": img.get("link", "#"),
+                    "image": img.get("imageUrl") or img.get("thumbnailUrl")
+                })
+    except Exception as e:
+        print(f"Error in Image Search: {e}")
+
+    # 2. Organic Search (Facebook Marketplace & Instagram Posts)
     try:
         url_organic = "https://google.serper.dev/search"
-        payload_organic = {"q": search_term, "num": 5}
+        payload_organic = {
+            "q": f"site:facebook.com/marketplace OR site:instagram.com {optimized_query}",
+            "num": 4
+        }
         res = requests.post(url_organic, headers=headers, json=payload_organic, timeout=10)
-        
+
         if res.status_code == 200:
             for idx, item in enumerate(res.json().get("organic", [])):
                 snippet = item.get("snippet", "")
                 link = item.get("link", "#")
-                
+
                 price_match = re.search(r'(?:Rs\.?|LKR)\s*([\d,]+)', snippet, re.IGNORECASE)
                 extracted_price = int(price_match.group(1).replace(',', '')) if price_match else None
-                
-                phone_match = re.search(r'(?:\+94|0)?7[01245678]\d{7}', snippet)
-                phone_number = phone_match.group(0) if phone_match else "Not Provided"
 
                 platform = "Facebook Marketplace" if "facebook.com" in link else "Instagram"
+                img_src = item.get("imageUrl") or item.get("thumbnailUrl")
 
                 items.append({
                     "id": f"live_{idx}",
-                    "title": item.get("title", "").replace(" - Facebook Marketplace", "").replace(" | Instagram", ""),
+                    "title": item.get("title", "").replace(" - Facebook Marketplace", ""),
                     "price": extracted_price,
                     "platform": platform,
                     "type": "post",
                     "description": snippet,
                     "post_url": link,
-                    "phone": phone_number,
-                    "image": item.get("imageUrl") or item.get("thumbnailUrl") or "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"
+                    "image": img_src
                 })
     except Exception as e:
         print(f"Error in Organic Search: {e}")
-
-    # 2. Image Search
-    try:
-        url_images = "https://google.serper.dev/images"
-        payload_images = {"q": f"{optimized_query} Sri Lanka", "num": 3}
-        res_img = requests.post(url_images, headers=headers, json=payload_images, timeout=10)
-        
-        if res_img.status_code == 200:
-            for idx, img in enumerate(res_img.json().get("images", [])):
-                img_url = img.get("imageUrl") or img.get("thumbnailUrl") or "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"
-                items.append({
-                    "id": f"img_{idx}",
-                    "title": img.get("title", "Product Image"),
-                    "price": None,
-                    "platform": "Social Media Image",
-                    "type": "image",
-                    "description": f"Image result from {img.get('domain', 'Social Media')}",
-                    "post_url": img.get("link", "#"),
-                    "image": img_url
-                })
-    except Exception as e:
-        print(f"Error in Image Search: {e}")
 
     return items
 

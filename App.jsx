@@ -85,6 +85,7 @@ function App() {
                         <img 
                           src={item.image || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"} 
                           alt={item.title} 
+                          referrerPolicy="no-referrer"
                           style={styles.cardImage} 
                           onError={(e) => {
                             e.target.onerror = null;
