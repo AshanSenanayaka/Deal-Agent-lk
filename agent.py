@@ -1,15 +1,18 @@
-import json
 import os
 import requests
 import google.generativeai as genai
 
 # ---------------------------------------------------------------------------
-# 1. Configuration & API Keys
+# 1. Configuration & API Keys (Environment Variables / Streamlit Secrets)
 # ---------------------------------------------------------------------------
-GEMINI_API_KEY = os.getenv("AQ.Ab8RN6JdM6n3v2i4k9aQS1KyMZx72nKb84FXrA-qie7mPIMNcA", "AQ.Ab8RN6JdM6n3v2i4k9aQS1KyMZx72nKb84FXrA-qie7mPIMNcA")
-genai.configure(api_key=AQ.Ab8RN6JdM6n3v2i4k9aQS1KyMZx72nKb84FXrA-qie7mPIMNcA)
+# Streamlit Cloud deploy කරන විට හෝ local .env භාවිතයේදී System Environment variables වලින් Keys ගනී
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY")
 
-RAPIDAPI_KEY = "c95350895bmsh5836041d96e2aaep104e53jsn7b93944cc9a1"
+# Gemini configure කිරීම
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+
 RAPIDAPI_HOST = "facebook-scraper3.p.rapidapi.com"
 
 
@@ -101,6 +104,9 @@ def run_agent(user_query: str):
     # Step B: Gemini AI හරහා User ගේ Language එක අනුව Smart Summary එකක් සාදා ගැනීම
     ai_summary = ""
     try:
+        if not GEMINI_API_KEY:
+            raise ValueError("GEMINI_API_KEY is not set.")
+
         model = genai.GenerativeModel("gemini-1.5-flash")
 
         # 🎯 Multi-language Auto Detection Prompt
@@ -114,7 +120,7 @@ def run_agent(user_query: str):
         2. Respond STRICTLY in the EXACT SAME language and script as the query:
            - If English -> Reply in English.
            - If Sinhala Unicode (සිංහල) -> Reply in Sinhala Unicode.
-           - If Singlish (Sinhala written in English letters, e.g., "Meka keeyada", "shirt thiyenawada") -> Reply in natural Singlish.
+           - If Singlish (Sinhala written in English letters, e.g., "Meka keeyada", "shirt thiyenawada") -> Reply in natural Singlish (e.g., "Menna oyata adala listings tikak!").
            - If Tamil (தமிழ் or Tamil in English letters) -> Reply in Tamil accordingly.
         3. Keep the response very friendly, polite, helpful, and short (1-2 sentences).
         4. Mention naturally that you found some deals/items on social media matching their request.
@@ -125,7 +131,8 @@ def run_agent(user_query: str):
         ai_summary = ai_response.text.strip()
     except Exception as e:
         print(f"Gemini AI Generation Fallback: {e}")
-        ai_summary = f"Here are the social media listings found for '{user_query}':"
+        # Fallback message එක English නොවී neutral/Singlish කිරීම:
+        ai_summary = f"Menna '{user_query}' sandaha hoyagath social media listings:"
 
     # Step C: Frontend එකට JSON Object එක Return කිරීම
     return {"ai_summary": ai_summary, "results": scraped_results}
