@@ -38,34 +38,37 @@ function App() {
 
   return (
     <div style={styles.container}>
-      {/* Header Section */}
-      <header style={styles.header}>
-        <span style={styles.subTitle}>SOCIAL</span>
-        <h1 style={styles.title}>RETRIEVAL AGENT</h1>
-        <p style={styles.tagline}>Marketplace · Instagram · TikTok · multilingual queries</p>
+      {/* Header/Navigation */}
+      <header style={styles.navbar}>
+        <div style={styles.navBrand}>DEAL AGENT</div>
+        <div style={styles.navIcons}>
+          <span style={styles.navIcon}>⚙️</span>
+        </div>
       </header>
 
       {/* Main Content Box */}
       <div style={styles.card}>
         
-        {/* Default Welcome Prompt */}
+        {/* Default Welcome State */}
         {!response && !loading && !error && (
-          <div style={styles.welcomeBox}>
-            Ask me in English, Singlish, Sinhala, or Tamil — e.g. "football boots for Rs 4500" or "rupiyal 2000 ta bag".
+          <div style={styles.welcomeContainer}>
+            <h1 style={styles.welcomeTitle}>What Can Deal Agent Help You Find Today?</h1>
+            <p style={styles.welcomeSubtitle}>Search for products, deals, and recommendations</p>
           </div>
         )}
 
         {/* Loading Spinner / State */}
         {loading && (
-          <div style={styles.loadingBox}>
-            Searching live social media listings... 🔎
+          <div style={styles.loadingContainer}>
+            <div style={styles.spinner}></div>
+            <p style={styles.loadingText}>Searching social media listings... 🔎</p>
           </div>
         )}
 
         {/* Error Message */}
         {error && (
-          <div style={styles.errorBox}>
-            {error}
+          <div style={styles.errorContainer}>
+            <p style={styles.errorText}>{error}</p>
           </div>
         )}
 
@@ -73,17 +76,15 @@ function App() {
         {response && (
           <div style={styles.resultsContainer}>
             <div style={styles.aiSummaryBox}>
-              <div style={styles.aiSummaryLabel}>AI Summary</div>
-              <p style={styles.messageText}>{response.ai_summary || response.message}</p>
+              <div style={styles.aiSummaryLabel}>AI RECOMMENDATION</div>
+              <p style={styles.summaryText}>{response.ai_summary || response.message}</p>
             </div>
 
             <div style={styles.listingsGrid}>
               {response.results && response.results.length > 0 ? (
                 response.results.map((item, index) => (
                   <div key={item.id || index} style={styles.listingCard}>
-                    
-                    {/* Image Preview (If available) */}
-                    {item.image && item.image !== "https://via.placeholder.com/150?text=No+Image" && (
+                    {item.image && (
                       <div style={styles.imageContainer}>
                         <img 
                           src={item.image || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"} 
@@ -99,7 +100,6 @@ function App() {
                     )}
 
                     <div style={styles.badge}>{item.platform || "Social Search"}</div>
-
                     <h3 style={styles.cardTitle}>{item.title}</h3>
 
                     <p style={styles.cardPrice}>
@@ -110,14 +110,6 @@ function App() {
                       <p style={styles.cardSnippet}>{item.description}</p>
                     )}
 
-                    {/* Phone Number */}
-                    {item.phone && item.phone !== "Not Provided" && (
-                      <p style={styles.phoneText}>
-                        📞 <strong>Contact:</strong> <a href={`tel:${item.phone}`} style={styles.phoneLink}>{item.phone}</a>
-                      </p>
-                    )}
-
-                    {/* Direct Clickable Link */}
                     {item.post_url ? (
                       <a
                         href={item.post_url}
@@ -125,7 +117,7 @@ function App() {
                         rel="noopener noreferrer"
                         style={styles.actionButton}
                       >
-                        View Post / Marketplace 🔗
+                        View Post 🔗
                       </a>
                     ) : (
                       <a
@@ -140,9 +132,27 @@ function App() {
                   </div>
                 ))
               ) : (
-                <p style={{ textAlign: 'center', color: '#666' }}>No listings found.</p>
+                <p style={styles.noResults}>No listings found.</p>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Quick Action Buttons */}
+        {!response && !loading && !error && (
+          <div style={styles.actionButtonsRow}>
+            <button style={styles.actionBtn} onClick={() => setQuery('Budget bags under 2000')}>
+              🎒 Budget Items
+            </button>
+            <button style={styles.actionBtn} onClick={() => setQuery('Electronics deals today')}>
+              📱 Electronics
+            </button>
+            <button style={styles.actionBtn} onClick={() => setQuery('Fashion trends Sri Lanka')}>
+              👕 Fashion
+            </button>
+            <button style={styles.actionBtn} onClick={() => setQuery('Best deals nearby')}>
+              🎁 Surprise Me
+            </button>
           </div>
         )}
 
@@ -153,11 +163,11 @@ function App() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask for a product, budget, or style..."
+              placeholder="Ask anything you want..."
               style={styles.input}
             />
             <button type="submit" disabled={loading} style={styles.sendButton}>
-              {loading ? '…' : 'Send'}
+              {loading ? '...' : '→'}
             </button>
           </div>
         </form>
@@ -167,124 +177,155 @@ function App() {
   );
 }
 
-// Custom Styling for Dark Green Theme
+// Modern Dark Theme Styling
 const styles = {
   container: {
     minHeight: '100vh',
-    backgroundColor: '#0c2417',
-    backgroundImage: 'repeating-linear-gradient(0deg, #0c2417, #0c2417 40px, #102d1d 40px, #102d1d 80px)',
+    backgroundColor: '#0f1419',
+    background: 'linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #162a4a 100%)',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     padding: '20px',
     fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+    position: 'relative',
+    overflow: 'hidden',
   },
-  header: {
-    border: '2px solid #d4a373',
-    padding: '15px 40px',
-    borderRadius: '4px',
-    textAlign: 'center',
-    marginBottom: '20px',
-    backgroundColor: 'rgba(12, 36, 23, 0.9)',
-    boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
-  },
-  subTitle: {
-    color: '#d4a373',
-    fontSize: '12px',
-    letterSpacing: '4px',
-    fontWeight: 'bold',
-  },
-  title: {
+  navbar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '20px 40px',
     color: '#ffffff',
-    fontSize: '36px',
-    margin: '5px 0',
-    letterSpacing: '2px',
-    fontWeight: '800',
+    zIndex: 10,
   },
-  tagline: {
-    color: '#a0a0a0',
-    fontSize: '13px',
-    margin: 0,
+  navBrand: {
+    fontSize: '16px',
+    fontWeight: '700',
+    letterSpacing: '2px',
+  },
+  navIcons: {
+    display: 'flex',
+    gap: '20px',
+    fontSize: '18px',
+  },
+  navIcon: {
+    cursor: 'pointer',
   },
   card: {
-    backgroundColor: '#f9f6f0',
-    borderRadius: '12px',
+    backgroundColor: 'rgba(30, 41, 59, 0.8)',
+    backdropFilter: 'blur(10px)',
+    border: '1px solid rgba(100, 150, 200, 0.2)',
+    borderRadius: '20px',
     width: '100%',
-    maxWidth: '650px',
-    padding: '25px',
-    boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
-    maxHeight: '80vh',
+    maxWidth: '700px',
+    padding: '40px',
+    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3), 0 0 50px rgba(59, 130, 246, 0.1)',
     display: 'flex',
     flexDirection: 'column',
+    gap: '20px',
+    minHeight: '500px',
   },
-  welcomeBox: {
-    backgroundColor: '#ffffff',
-    padding: '15px 20px',
-    borderRadius: '8px',
-    border: '1px solid #e0e0e0',
-    color: '#333',
-    fontSize: '14px',
-    marginBottom: '20px',
-  },
-  loadingBox: {
+  welcomeContainer: {
     textAlign: 'center',
-    padding: '30px',
-    color: '#2d6a4f',
-    fontWeight: 'bold',
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    gap: '12px',
   },
-  errorBox: {
-    backgroundColor: '#ffe3e3',
-    color: '#d63031',
-    padding: '12px',
-    borderRadius: '6px',
-    marginBottom: '15px',
+  welcomeTitle: {
+    fontSize: '28px',
+    fontWeight: '600',
+    color: '#e0e7ff',
+    margin: 0,
+    lineHeight: '1.3',
+  },
+  welcomeSubtitle: {
     fontSize: '14px',
+    color: '#9ca3af',
+    margin: 0,
+  },
+  loadingContainer: {
+    textAlign: 'center',
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: '16px',
+  },
+  spinner: {
+    width: '40px',
+    height: '40px',
+    border: '3px solid rgba(59, 130, 246, 0.2)',
+    borderTop: '3px solid #3b82f6',
+    borderRadius: '50%',
+    animation: 'spin 1s linear infinite',
+  },
+  loadingText: {
+    color: '#a0aec0',
+    fontSize: '14px',
+  },
+  errorContainer: {
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    border: '1px solid rgba(239, 68, 68, 0.3)',
+    borderRadius: '10px',
+    padding: '16px',
+  },
+  errorText: {
+    color: '#fecaca',
+    fontSize: '14px',
+    margin: 0,
   },
   resultsContainer: {
     overflowY: 'auto',
-    paddingRight: '5px',
-    marginBottom: '15px',
-    flexGrow: 1,
+    flex: 1,
+    paddingRight: '8px',
   },
   aiSummaryBox: {
-    backgroundColor: '#f0f7f3',
-    border: '1px solid #b7e4c7',
-    borderRadius: '10px',
-    padding: '12px 14px',
-    marginBottom: '15px',
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    border: '1px solid rgba(59, 130, 246, 0.3)',
+    borderRadius: '12px',
+    padding: '14px 16px',
+    marginBottom: '16px',
   },
   aiSummaryLabel: {
     fontSize: '11px',
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: '1px',
-    color: '#2d6a4f',
-    marginBottom: '4px',
+    color: '#60a5fa',
+    marginBottom: '6px',
   },
-  messageText: {
-    fontWeight: '600',
-    color: '#1b4332',
+  summaryText: {
     fontSize: '14px',
+    color: '#e0e7ff',
     margin: 0,
+    lineHeight: '1.5',
   },
   listingsGrid: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '15px',
+    gap: '12px',
   },
   listingCard: {
-    backgroundColor: '#ffffff',
-    border: '1px dashed #b7e4c7',
-    borderRadius: '8px',
-    padding: '15px',
-    position: 'relative',
+    backgroundColor: 'rgba(51, 65, 85, 0.6)',
+    border: '1px solid rgba(100, 150, 200, 0.15)',
+    borderRadius: '12px',
+    padding: '12px',
+    overflow: 'hidden',
   },
   imageContainer: {
     width: '100%',
-    maxHeight: '180px',
+    maxHeight: '150px',
     overflow: 'hidden',
-    borderRadius: '6px',
+    borderRadius: '8px',
     marginBottom: '10px',
   },
   cardImage: {
@@ -295,49 +336,63 @@ const styles = {
   badge: {
     display: 'inline-block',
     fontSize: '10px',
-    fontWeight: 'bold',
+    fontWeight: '600',
     textTransform: 'uppercase',
-    color: '#d4a373',
-    marginBottom: '5px',
+    color: '#93c5fd',
+    marginBottom: '6px',
   },
   cardTitle: {
-    fontSize: '16px',
-    color: '#2d6a4f',
-    margin: '0 0 5px 0',
+    fontSize: '15px',
+    color: '#e0e7ff',
+    margin: '0 0 4px 0',
+    fontWeight: '600',
   },
   cardPrice: {
-    fontSize: '18px',
-    fontWeight: 'bold',
-    color: '#1b4332',
-    margin: '0 0 8px 0',
+    fontSize: '16px',
+    fontWeight: '700',
+    color: '#60a5fa',
+    margin: '0 0 6px 0',
   },
   cardSnippet: {
     fontSize: '12px',
-    color: '#555',
+    color: '#cbd5e1',
     lineHeight: '1.4',
-    marginBottom: '10px',
-  },
-  phoneText: {
-    fontSize: '13px',
-    color: '#2d6a4f',
-    margin: '5px 0 10px 0',
-  },
-  phoneLink: {
-    color: '#1b4332',
-    fontWeight: 'bold',
-    textDecoration: 'underline',
+    marginBottom: '8px',
   },
   actionButton: {
     display: 'block',
     textAlign: 'center',
-    backgroundColor: '#2d6a4f',
+    backgroundColor: '#3b82f6',
     color: '#ffffff',
     textDecoration: 'none',
-    padding: '10px',
+    padding: '8px 12px',
     borderRadius: '6px',
-    fontSize: '13px',
-    fontWeight: 'bold',
+    fontSize: '12px',
+    fontWeight: '600',
     transition: 'background-color 0.2s',
+  },
+  noResults: {
+    textAlign: 'center',
+    color: '#9ca3af',
+    fontSize: '14px',
+  },
+  actionButtonsRow: {
+    display: 'flex',
+    gap: '10px',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    marginBottom: '16px',
+  },
+  actionBtn: {
+    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    color: '#93c5fd',
+    border: '1px solid rgba(59, 130, 246, 0.3)',
+    padding: '8px 16px',
+    borderRadius: '999px',
+    fontSize: '12px',
+    fontWeight: '600',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
   },
   searchForm: {
     marginTop: 'auto',
@@ -346,31 +401,41 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    padding: '8px 10px',
+    padding: '10px 14px',
     borderRadius: '999px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #d8e1d9',
-    boxShadow: '0 6px 18px rgba(45, 106, 79, 0.12)',
+    backgroundColor: 'rgba(51, 65, 85, 0.8)',
+    border: '1px solid rgba(100, 150, 200, 0.3)',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
   },
   input: {
     flex: 1,
     border: 'none',
     fontSize: '14px',
     outline: 'none',
-    color: '#1f2937',
-    background: 'transparent',
+    color: '#e0e7ff',
+    backgroundColor: 'transparent',
     padding: '4px 0',
   },
   sendButton: {
     border: 'none',
-    backgroundColor: '#2d6a4f',
+    backgroundColor: '#3b82f6',
     color: '#ffffff',
-    padding: '8px 14px',
+    padding: '8px 12px',
     borderRadius: '999px',
-    fontSize: '13px',
+    fontSize: '16px',
     fontWeight: 'bold',
     cursor: 'pointer',
+    transition: 'background-color 0.2s',
   },
 };
+
+// Add keyframes for spinner animation
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+`;
+document.head.appendChild(style);
 
 export default App;
