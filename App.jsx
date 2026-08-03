@@ -52,7 +52,7 @@ const translations = {
 function App() {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
-  const [response, setResponse] = useState(null);
+  const [messages, setMessages] = useState([]);  // Conversation history: [{sender: 'user'|'ai', text: '', results: []}]
   const [error, setError] = useState(null);
   const [language, setLanguage] = useState('en');
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
@@ -63,6 +63,10 @@ function App() {
     e.preventDefault();
     if (!query.trim()) return;
 
+    // Add user message to chat
+    const userMessage = query;
+    setMessages(prev => [...prev, { sender: 'user', text: userMessage, results: [] }]);
+    setQuery('');
     setLoading(true);
     setError(null);
 
@@ -72,7 +76,7 @@ function App() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query: userMessage }),
       });
 
       if (!res.ok) {
@@ -80,10 +84,19 @@ function App() {
       }
 
       const data = await res.json();
-      setResponse(data);
+      
+      // Add AI response to chat with results
+      setMessages(prev => [...prev, {
+        sender: 'ai',
+        text: data.ai_summary || data.message,
+        results: data.results || [],
+        metadata: data.top_item_metadata || null
+      }]);
     } catch (err) {
       console.error(err);
-      setError("Couldn't reach the search agent. Is the backend running?");
+      const errorMsg = "Couldn't reach the search agent. Is the backend running?";
+      setMessages(prev => [...prev, { sender: 'ai', text: errorMsg, results: [], isError: true }]);
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -131,114 +144,116 @@ function App() {
       {/* Main Content Box */}
       <div style={styles.card}>
         
-        {/* Default Welcome State */}
-        {!response && !loading && !error && (
-          <div style={styles.welcomeContainer}>
-            <h1 style={styles.welcomeTitle}>{t.title}</h1>
-            <p style={styles.welcomeSubtitle}>{t.subtitle}</p>
-          </div>
-        )}
-
-        {/* Loading Spinner / State */}
-        {loading && (
-          <div style={styles.loadingContainer}>
-            <div style={styles.spinner}></div>
-            <p style={styles.loadingText}>{t.searching} 🔎</p>
-          </div>
-        )}
-
-        {/* Error Message */}
-        {error && (
-          <div style={styles.errorContainer}>
-            <p style={styles.errorText}>{error}</p>
-          </div>
-        )}
-
-        {/* Search Results Display */}
-        {response && (
-          <div style={styles.resultsContainer}>
-            <div style={styles.aiSummaryBox}>
-              <div style={styles.aiSummaryLabel}>{t.recommendation}</div>
-              <p style={styles.summaryText}>{response.ai_summary || response.message}</p>
+        {/* Show Welcome Screen if no messages yet */}
+        {messages.length === 0 ? (
+          <>
+            <div style={styles.welcomeContainer}>
+              <h1 style={styles.welcomeTitle}>{t.title}</h1>
+              <p style={styles.welcomeSubtitle}>{t.subtitle}</p>
             </div>
 
-            <div style={styles.listingsGrid}>
-              {response.results && response.results.length > 0 ? (
-                response.results.map((item, index) => (
-                  <div key={item.id || index} style={styles.listingCard}>
-                    {item.image && (
-                      <div style={styles.imageContainer}>
-                        <img 
-                          src={item.image || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"} 
-                          alt={item.title} 
-                          referrerPolicy="no-referrer"
-                          style={styles.cardImage} 
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop";
-                          }}
-                        />
+            {/* Quick Action Buttons */}
+            <div style={styles.actionButtonsRow}>
+              <button style={styles.actionBtn} onClick={() => setQuery('Budget bags under 2000')}>
+                {t.budget}
+              </button>
+              <button style={styles.actionBtn} onClick={() => setQuery('Electronics deals today')}>
+                {t.electronics}
+              </button>
+              <button style={styles.actionBtn} onClick={() => setQuery('Fashion trends Sri Lanka')}>
+                {t.fashion}
+              </button>
+              <button style={styles.actionBtn} onClick={() => setQuery('Best deals nearby')}>
+                {t.surprise}
+              </button>
+            </div>
+          </>
+        ) : (
+          /* Chat History View */
+          <div style={styles.chatHistoryContainer}>
+            {messages.map((msg, idx) => (
+              <div key={idx}>
+                {/* User Message Bubble */}
+                {msg.sender === 'user' && (
+                  <div style={styles.messageBubbleWrapper}>
+                    <div style={styles.userBubble}>
+                      <p style={styles.bubbleText}>{msg.text}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* AI Message Bubble with Results */}
+                {msg.sender === 'ai' && (
+                  <div style={styles.messageBubbleWrapper}>
+                    <div style={{...styles.aiBubble, ...(msg.isError ? styles.errorBubble : {})}}>
+                      <p style={styles.bubbleText}>{msg.text}</p>
+                    </div>
+
+                    {/* Product Results Grid Below AI Message */}
+                    {msg.results && msg.results.length > 0 && (
+                      <div style={styles.aiResultsGrid}>
+                        {msg.results.map((item, idx) => (
+                          <div key={item.id || idx} style={styles.resultCard}>
+                            {item.image && (
+                              <div style={styles.resultImageContainer}>
+                                <img 
+                                  src={item.image || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"} 
+                                  alt={item.title} 
+                                  referrerPolicy="no-referrer"
+                                  style={styles.resultImage} 
+                                  onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop";
+                                  }}
+                                />
+                              </div>
+                            )}
+                            
+                            <div style={{padding: '8px'}}>
+                              <div style={styles.resultBadge}>{item.platform || "Social Search"}</div>
+                              <h4 style={styles.resultTitle}>{item.title}</h4>
+                              <p style={styles.resultPrice}>
+                                {item.price ? `Rs. ${item.price.toLocaleString()}` : t.priceOnRequest}
+                              </p>
+                              {item.rating && (
+                                <p style={styles.resultRating}>⭐ {item.rating}/5.0</p>
+                              )}
+                              {item.description && (
+                                <p style={styles.resultDescription}>{item.description.substring(0, 60)}...</p>
+                              )}
+                              {item.post_url && (
+                                <a
+                                  href={item.post_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={styles.resultLink}
+                                >
+                                  {t.viewPost}
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     )}
-
-                    <div style={styles.badge}>{item.platform || "Social Search"}</div>
-                    <h3 style={styles.cardTitle}>{item.title}</h3>
-
-                    <p style={styles.cardPrice}>
-                      {item.price ? `Rs. ${item.price.toLocaleString()}` : t.priceOnRequest}
-                    </p>
-
-                    {item.description && (
-                      <p style={styles.cardSnippet}>{item.description}</p>
-                    )}
-
-                    {item.post_url ? (
-                      <a
-                        href={item.post_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={styles.actionButton}
-                      >
-                        {t.viewPost} 🔗
-                      </a>
-                    ) : (
-                      <a
-                        href={item.link || "#"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={styles.actionButton}
-                      >
-                        {t.viewListing} 🔗
-                      </a>
-                    )}
                   </div>
-                ))
-              ) : (
-                <p style={styles.noResults}>{t.noResults}</p>
-              )}
-            </div>
+                )}
+              </div>
+            ))}
+
+            {/* Loading Indicator */}
+            {loading && (
+              <div style={styles.messageBubbleWrapper}>
+                <div style={styles.aiBubble}>
+                  <div style={styles.spinner}></div>
+                  <p style={styles.bubbleText}>{t.searching}</p>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Quick Action Buttons */}
-        {!response && !loading && !error && (
-          <div style={styles.actionButtonsRow}>
-            <button style={styles.actionBtn} onClick={() => setQuery('Budget bags under 2000')}>
-              {t.budget}
-            </button>
-            <button style={styles.actionBtn} onClick={() => setQuery('Electronics deals today')}>
-              {t.electronics}
-            </button>
-            <button style={styles.actionBtn} onClick={() => setQuery('Fashion trends Sri Lanka')}>
-              {t.fashion}
-            </button>
-            <button style={styles.actionBtn} onClick={() => setQuery('Best deals nearby')}>
-              {t.surprise}
-            </button>
-          </div>
-        )}
-
-        {/* Search Input Form */}
+        {/* Search Input Form - Always at bottom */}
         <form onSubmit={handleSearch} style={styles.searchForm}>
           <div style={styles.messageBar}>
             <input
@@ -247,6 +262,7 @@ function App() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.placeholder}
               style={styles.input}
+              disabled={loading}
             />
             <button type="submit" disabled={loading} style={styles.sendButton}>
               {loading ? '...' : '→'}
@@ -541,6 +557,123 @@ const styles = {
     fontWeight: 'bold',
     cursor: 'pointer',
     transition: 'all 0.2s',
+  },
+  // Chat Interface Styles
+  chatHistoryContainer: {
+    flex: 1,
+    overflowY: 'auto',
+    paddingRight: '8px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '12px',
+    marginBottom: '16px',
+  },
+  messageBubbleWrapper: {
+    display: 'flex',
+    marginBottom: '12px',
+  },
+  userBubble: {
+    marginLeft: 'auto',
+    backgroundColor: 'rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(212, 175, 55, 0.4)',
+    borderRadius: '14px',
+    padding: '10px 14px',
+    maxWidth: '70%',
+    wordWrap: 'break-word',
+  },
+  aiBubble: {
+    marginRight: 'auto',
+    backgroundColor: 'rgba(20, 25, 45, 0.8)',
+    border: '1px solid rgba(212, 175, 55, 0.2)',
+    borderRadius: '14px',
+    padding: '10px 14px',
+    maxWidth: '70%',
+  },
+  errorBubble: {
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    border: '1px solid rgba(239, 68, 68, 0.3)',
+  },
+  bubbleText: {
+    margin: '0',
+    color: '#e0e7ff',
+    fontSize: '13px',
+    lineHeight: '1.5',
+  },
+  aiResultsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+    gap: '10px',
+    marginTop: '12px',
+    width: '100%',
+  },
+  resultCard: {
+    backgroundColor: 'rgba(35, 42, 65, 0.7)',
+    border: '1px solid rgba(212, 175, 55, 0.15)',
+    borderRadius: '10px',
+    overflow: 'hidden',
+    fontSize: '11px',
+    transition: 'all 0.2s',
+  },
+  resultImageContainer: {
+    width: '100%',
+    height: '100px',
+    overflow: 'hidden',
+  },
+  resultImage: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+  },
+  resultBadge: {
+    display: 'inline-block',
+    fontSize: '9px',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    color: '#d4af37',
+    marginBottom: '3px',
+  },
+  resultTitle: {
+    fontSize: '12px',
+    color: '#e0e7ff',
+    margin: '4px 0',
+    fontWeight: '600',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  resultPrice: {
+    fontSize: '11px',
+    fontWeight: '700',
+    color: '#d4af37',
+    margin: '2px 0',
+  },
+  resultRating: {
+    fontSize: '10px',
+    color: '#60a5fa',
+    margin: '2px 0',
+  },
+  resultDescription: {
+    fontSize: '10px',
+    color: '#cbd5e1',
+    margin: '4px 0',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+  },
+  resultLink: {
+    display: 'inline-block',
+    fontSize: '10px',
+    color: '#d4af37',
+    textDecoration: 'none',
+    marginTop: '4px',
+    fontWeight: '600',
+    padding: '4px 6px',
+    backgroundColor: 'rgba(212, 175, 55, 0.1)',
+    borderRadius: '4px',
+    border: '1px solid rgba(212, 175, 55, 0.3)',
+    cursor: 'pointer',
   },
 };
 
