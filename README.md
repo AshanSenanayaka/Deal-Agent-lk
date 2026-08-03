@@ -1,37 +1,34 @@
-# Budget Boot Finder (prototype)
+# Deal Agent LK
 
-A budget-matching agent for social-commerce listings (Facebook Marketplace,
-Instagram, TikTok Shop). Ask it something like "football boots for Rs 4500"
-and it returns matching listings, ranked by closeness to your budget.
+Deal Agent LK is a prototype for discovering budget-friendly listings from social commerce platforms using a lightweight backend and React frontend. It accepts user queries such as "football boots for Rs 4500" and returns matching listings ranked by closeness to the requested budget.
 
-Currently runs on a **mock dataset** (`backend/data/listings.json`) — real
-scraping of FB/Instagram/TikTok requires going through their official APIs
-and agreeing to their terms of service, so swap in a real data source
-before treating results as live.
+## Project structure
 
-## Run the backend
+- `main.py` — FastAPI backend entry point
+- `agent.py` — search and ranking logic for the assistant
+- `App.jsx` and `main.jsx` — React frontend UI
+- `listings.json` — sample listing data used by the prototype
+
+## Run locally
+
+### Backend
 
 ```bash
-cd backend
-python -m venv venv && source venv/bin/activate
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-## Run the frontend
+### Frontend
 
 ```bash
-cd frontend
 npm install
 npm run dev
 ```
 
-Frontend expects the API at `http://localhost:8000` by default — set
-`VITE_API_URL` if you deploy the backend elsewhere.
+The frontend expects the backend at `http://localhost:8000` by default.
 
-## Extending it
+## Notes
 
-- `backend/agent.py` — swap the rule-based `extract_intent` / `rank_listings`
-  for LLM calls (OpenRouter/Groq) if you want it to understand messier queries.
-- `backend/data/listings.json` — replace with real scraped/API data.
-- Add more category keywords in `category_map` as you add product types.
+The current version uses sample data and can be extended to live search integrations and more advanced product matching.
