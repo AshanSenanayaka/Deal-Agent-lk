@@ -145,16 +145,16 @@ function App() {
 
         {/* Search Input Form */}
         <form onSubmit={handleSearch} style={styles.searchForm}>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g. football boots for Rs 4500 / පාපන්දු බූට් / බෑග් 2000"
-            style={styles.input}
-          />
-          <button type="submit" disabled={loading} style={styles.searchButton}>
-            {loading ? '...' : 'Search'}
-          </button>
+          <div style={styles.geminiBar}>
+            <span style={styles.geminiIcon}>✦</span>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Ask for a product, budget, or style..."
+              style={styles.input}
+            />
+          </div>
         </form>
 
       </div>
@@ -320,27 +320,39 @@ const styles = {
     transition: 'background-color 0.2s',
   },
   searchForm: {
-    display: 'flex',
-    gap: '10px',
     marginTop: 'auto',
+  },
+  geminiBar: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    padding: '10px 14px',
+    borderRadius: '999px',
+    backgroundColor: '#ffffff',
+    border: '1px solid #d8e1d9',
+    boxShadow: '0 6px 18px rgba(45, 106, 79, 0.12)',
+  },
+  geminiIcon: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '28px',
+    height: '28px',
+    borderRadius: '50%',
+    background: 'linear-gradient(135deg, #2d6a4f, #70b27b)',
+    color: '#fff',
+    fontSize: '14px',
+    fontWeight: 'bold',
+    flexShrink: 0,
   },
   input: {
     flex: 1,
-    padding: '12px 15px',
-    borderRadius: '6px',
-    border: '2px solid #d4a373',
-    fontSize: '13px',
-    outline: 'none',
-  },
-  searchButton: {
-    backgroundColor: '#d4a373',
-    color: '#ffffff',
     border: 'none',
-    padding: '0 25px',
-    borderRadius: '6px',
-    fontWeight: 'bold',
-    cursor: 'pointer',
     fontSize: '14px',
+    outline: 'none',
+    color: '#1f2937',
+    background: 'transparent',
+    padding: '2px 0',
   },
 };
 
