@@ -5,11 +5,11 @@ import google.generativeai as genai
 # ---------------------------------------------------------------------------
 # 1. Configuration & API Keys (Environment Variables / Streamlit Secrets)
 # ---------------------------------------------------------------------------
-# Streamlit Cloud deploy කරන විට හෝ local .env භාවිතයේදී System Environment variables වලින් Keys ගනී
+# Load API keys from environment variables or Streamlit secrets
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY")
 
-# Gemini configure කිරීම
+# Gemini configure 
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
 
@@ -85,7 +85,7 @@ def run_agent(user_query: str):
                 caption[:45] + "..." if len(caption) > 45 else caption
             )
 
-            # Link එක ගැනීම
+            # get the Link 
             post_link = (
                 item.get("link")
                 or item.get("post_url")
@@ -101,7 +101,7 @@ def run_agent(user_query: str):
                 "post_url": post_link,
             })
 
-    # Step B: Gemini AI හරහා User ගේ Language එක අනුව Smart Summary එකක් සාදා ගැනීම
+    
     ai_summary = ""
     try:
         if not GEMINI_API_KEY:
@@ -109,7 +109,7 @@ def run_agent(user_query: str):
 
         model = genai.GenerativeModel("gemini-1.5-flash")
 
-        # 🎯 Multi-language Auto Detection Prompt
+        #  Multi-language Auto Detection Prompt
         prompt = f"""
         You are an AI Deal Finder Agent for a Sri Lankan social media deals aggregator app.
         User Search Query: "{user_query}"
@@ -131,8 +131,8 @@ def run_agent(user_query: str):
         ai_summary = ai_response.text.strip()
     except Exception as e:
         print(f"Gemini AI Generation Fallback: {e}")
-        # Fallback message එක English නොවී neutral/Singlish කිරීම:
+        # Fallback to a simple summary in case of AI failure
         ai_summary = f"Menna '{user_query}' sandaha hoyagath social media listings:"
 
-    # Step C: Frontend එකට JSON Object එක Return කිරීම
+    # Final Output: Return both AI Summary and Scraped Results
     return {"ai_summary": ai_summary, "results": scraped_results}
